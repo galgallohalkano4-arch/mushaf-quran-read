@@ -97,7 +97,30 @@ button:disabled {
   color: #716347;
   font-size: 14px;
   pointer-events: none;
+} 
+  
+/* Realistic Mushaf page turning */
+#quranPage {
+  backface-visibility: hidden;
+  transform-origin: left center;
 }
+
+#quranPage.page-turn {
+  animation: mushafPageTurn 0.38s ease-in-out;
+}
+
+@keyframes mushafPageTurn {
+  0% {
+    transform: perspective(1000px) rotateY(-12deg);
+    opacity: 0.65;
+  }
+
+  100% {
+    transform: perspective(1000px) rotateY(0deg);
+    opacity: 1;
+  }
+}
+  
 </style>
 </head>
 
@@ -169,6 +192,9 @@ async function loadPage(page) {
       }
 
       currentObjectUrl = newUrl;
+      pageImage.classList.remove("page-turn");
+void pageImage.offsetWidth;
+pageImage.classList.add("page-turn");
       pageImage.style.opacity = "1";
       loading.style.display = "none";
     };
