@@ -283,7 +283,19 @@ button:disabled {
   margin: 8px;
   font-size: 14px;
   cursor: pointer;
-    }
+    } 
+  #readerBackButton {
+display: none;
+  background: #174b35 !important;
+  color: #f5d778 !important;
+  border: 1px solid #c9a43b;
+  padding: 12px 18px;
+  margin: 8px auto;
+  border-radius: 10px;
+  font-size: 15px;
+  width: calc(100% - 24px);
+  cursor: pointer;
+  }
 </style>
 </head>
 
@@ -523,6 +535,7 @@ function showSurahSelection() {
   document.getElementById("quranOptions").style.display = "none";
   document.getElementById("surahSelection").style.display = "block";
   document.getElementById("juzSelection").style.display = "none";
+  document.getElementById("readerBackButton").style.display = "none";
   hideMushafReader();
 }
 
@@ -531,6 +544,7 @@ function showJuzSelection() {
   document.getElementById("quranOptions").style.display = "none";
   document.getElementById("surahSelection").style.display = "none";
   document.getElementById("juzSelection").style.display = "block";
+ document.getElementById("readerBackButton").style.display = "none";
   hideMushafReader();
 }
 
@@ -544,7 +558,7 @@ function openMushafPage(page) {
   mushafHeader.style.display = "flex";
   mushafReader.style.display = "flex";
   mushafFooter.style.display = "flex";
-
+document.getElementById("readerBackButton").style.display = "block";
   loadPage(page);
 }
   // Load Surah and Juz lists
