@@ -274,7 +274,16 @@ button:disabled {
 .juz-item {
   font-size: 17px;
 }
- 
+ .reader-back {
+  background: #174b35;
+  color: #f5d778;
+  border: 1px solid #c9a43b;
+  padding: 9px 15px;
+  border-radius: 9px;
+  margin: 8px;
+  font-size: 14px;
+  cursor: pointer;
+    }
 </style>
 </head>
 
@@ -334,7 +343,10 @@ button:disabled {
 </div>
   
 
-<header id="mushafHeader">
+<header id="mushafHeader"> 
+  <button onclick="showSurahSelection()" class="reader-back">
+  ← Back to Surah Names
+  </button>
   <h2>Mushaf Quran Read</h2>
 </header>
 
