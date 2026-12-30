@@ -119,14 +119,222 @@ button:disabled {
     transform: perspective(1000px) rotateY(0deg);
     opacity: 1;
   }
-}
+} 
   
+/* Dashboard */
+#dashboard,
+#quranOptions {
+  min-height: 100dvh;
+  background: #eee7d5;
+  color: #30291e;
+  padding: 22px 16px;
+}
+
+.home-header {
+  text-align: center;
+  padding: 30px 10px;
+}
+
+.home-header h1 {
+  color: #174b35;
+  font-size: 25px;
+  margin-bottom: 10px;
+}
+
+.home-header p {
+  color: #756b58;
+  font-size: 14px;
+}
+
+.date-box {
+  background: #e1d5bb;
+  border: 1px solid #c9b995;
+  border-radius: 14px;
+  padding: 20px;
+  text-align: center;
+  margin: 15px 0 30px;
+}
+
+.date-box h2 {
+  color: #174b35;
+  font-size: 21px;
+}
+
+.date-box p {
+  margin-top: 6px;
+  color: #756b58;
+}
+
+.read-quran-box {
+  background: #174b35;
+  color: white;
+  border-radius: 18px;
+  padding: 32px 20px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 5px 15px #0002;
+}
+
+.quran-icon {
+  font-size: 30px;
+  color: #f5d778;
+  margin-bottom: 15px;
+}
+
+.read-quran-box h2 {
+  font-size: 23px;
+  margin-bottom: 10px;
+}
+
+.read-quran-box p {
+  color: #e6dfc9;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.read-quran-box span {
+  color: #f5d778;
+  font-size: 15px;
+}
+
+.options-heading {
+  color: #174b35;
+  text-align: center;
+  margin: 45px 0 25px;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.option-box {
+  background: #174b35;
+  color: white;
+  padding: 25px 10px;
+  border-radius: 16px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.option-box div {
+  color: #f5d778;
+  font-size: 28px;
+  margin-bottom: 15px;
+}
+
+.option-box h2 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+.option-box p {
+  color: #e6dfc9;
+  font-size: 12px;
+}
+
+ 
+.selection-screen {
+  min-height: 100dvh;
+  padding: 20px 15px;
+  background: #eee7d5;
+  color: #30291e;
+  overflow-y: auto;
+}
+
+.selection-screen h2 {
+  text-align: center;
+  color: #174b35;
+  margin: 25px 0;
+}
+
+.surah-item, .juz-item {
+  background: #174b35;
+  color: white;
+  padding: 16px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+
+.surah-item .arabic {
+  color: #f5d778;
+  font-size: 20px;
+  direction: rtl;
+}
+
+.surah-item .english {
+  font-size: 14px;
+}
+
+.juz-item {
+  font-size: 17px;
+}
+ 
 </style>
 </head>
 
-<body>
+<body> 
+  
+<div id="dashboard">
+  <header class="home-header">
+    <h1>📖 Mushaf Quran Read</h1>
+    <p>Your daily Quran reading space</p>
+  </header>
 
-<header>
+  <div class="date-box">
+    <h2 id="todayDate"></h2>
+    <p>Today's Date</p>
+  </div>
+
+  <div class="read-quran-box" onclick="showQuranOptions()">
+    <div class="quran-icon">القرآن الكريم</div>
+    <h2>Read Quran</h2>
+    <p>Open your Mushaf and continue reading</p>
+    <span>Open →</span>
+  </div>
+</div>
+
+<div id="quranOptions" style="display:none;">
+  <button onclick="showDashboard()">← Back</button>
+
+  <h2 class="options-heading">Read Quran</h2>
+
+  <div class="options-grid">
+    <div class="option-box" onclick="showSurahSelection()">
+      <div>سورة</div>
+      <h2>Surah Names</h2>
+      <p>114 Surahs</p>
+    </div>
+
+    <div class="option-box" onclick="showJuzSelection()">
+      <div>جزء</div>
+      <h2>Juz</h2>
+      <p>30 Juz</p>
+    </div>
+  </div>
+</div>
+
+<!-- Surah selection -->
+<div id="surahSelection" class="selection-screen" style="display:none;">
+  <button onclick="showQuranOptions()">← Back</button>
+  <h2>Surah Names | أسماء السور</h2>
+  <div id="surahList"></div>
+</div>
+
+<!-- Juz selection -->
+<div id="juzSelection" class="selection-screen" style="display:none;">
+  <button onclick="showQuranOptions()">← Back</button>
+  <h2>Select Juz | اختر الجزء</h2>
+  <div id="juzList"></div>
+</div>
+  
+
+<header id="mushafHeader">
   <h2>Mushaf Quran Read</h2>
 </header>
 
@@ -262,6 +470,143 @@ document.addEventListener("keydown", (event) => {
 });
 
 loadPage(currentPage);
+  
+// Display today's date
+document.getElementById("todayDate").textContent =
+  new Date().toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+
+// Existing Mushaf reader elements
+const mushafHeader = document.getElementById("mushafHeader");
+const mushafReader = document.querySelector(".reader");
+const mushafFooter = document.querySelector("body > footer");
+
+function hideMushafReader() {
+  mushafHeader.style.display = "none";
+  mushafReader.style.display = "none";
+  mushafFooter.style.display = "none";
+}
+
+function showDashboard() {
+  document.getElementById("dashboard").style.display = "block";
+  document.getElementById("quranOptions").style.display = "none";
+  document.getElementById("surahSelection").style.display = "none";
+  document.getElementById("juzSelection").style.display = "none";
+  hideMushafReader();
+}
+
+function showQuranOptions() {
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("quranOptions").style.display = "block";
+  document.getElementById("surahSelection").style.display = "none";
+  document.getElementById("juzSelection").style.display = "none";
+  hideMushafReader();
+}
+
+function showSurahSelection() {
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("quranOptions").style.display = "none";
+  document.getElementById("surahSelection").style.display = "block";
+  document.getElementById("juzSelection").style.display = "none";
+  hideMushafReader();
+}
+
+function showJuzSelection() {
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("quranOptions").style.display = "none";
+  document.getElementById("surahSelection").style.display = "none";
+  document.getElementById("juzSelection").style.display = "block";
+  hideMushafReader();
+}
+
+// Open the existing Mushaf reader
+function openMushafPage(page) {
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("quranOptions").style.display = "none";
+  document.getElementById("surahSelection").style.display = "none";
+  document.getElementById("juzSelection").style.display = "none";
+
+  mushafHeader.style.display = "flex";
+  mushafReader.style.display = "flex";
+  mushafFooter.style.display = "flex";
+
+  loadPage(page);
+}
+  // Load Surah and Juz lists
+async function loadNavigationLists() {
+  const surahList = document.getElementById("surahList");
+  const juzList = document.getElementById("juzList");
+
+  surahList.textContent = "Loading Surah names...";
+  juzList.textContent = "Loading Juz...";
+
+  try {
+    const [surahResponse, juzResponse] = await Promise.all([
+      fetch("https://api.quranpedia.net/v2/surahs"),
+      fetch("https://api.quranpedia.net/v2/juzs")
+    ]);
+
+    if (!surahResponse.ok || !juzResponse.ok) {
+      throw new Error("Could not load Quran data");
+    }
+
+    const surahs = (await surahResponse.json()).data;
+    const juzs = (await juzResponse.json()).data;
+
+    surahList.innerHTML = "";
+    juzList.innerHTML = "";
+
+    surahs.forEach(surah => {
+      const item = document.createElement("button");
+
+      item.className = "surah-item";
+      item.type = "button";
+
+      const english = document.createElement("span");
+      english.className = "english";
+      english.textContent = surah.surah + ". " + surah.name_en;
+
+      const arabic = document.createElement("span");
+      arabic.className = "arabic";
+      arabic.textContent = surah.name_ar;
+
+      item.appendChild(english);
+      item.appendChild(arabic);
+
+      item.addEventListener("click", () => {
+        openMushafPage(surah.first_page);
+      });
+
+      surahList.appendChild(item);
+    });
+
+    juzs.forEach(juz => {
+      const item = document.createElement("button");
+
+      item.className = "juz-item";
+      item.type = "button";
+      item.textContent = "Juz " + juz.juz;
+
+      item.addEventListener("click", () => {
+        openMushafPage(juz.first_page);
+      });
+
+      juzList.appendChild(item);
+    });
+
+  } catch (error) {
+    surahList.textContent = "Unable to load Surah names. Please check your internet.";
+    juzList.textContent = "Unable to load Juz. Please check your internet.";
+  }
+}
+
+loadNavigationLists();
+// Start on dashboard
+showDashboard();
+
 </script>
 
 </body>
