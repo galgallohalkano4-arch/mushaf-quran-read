@@ -128,37 +128,71 @@ const reader = document.getElementById("reader");
 
 let currentPage = Number(localStorage.getItem("mushaf-page")) || 1;
 
-function loadPage(page) {
+
+let currentObjectUrl = null;
+
+async function loadPage(page) {
   currentPage = Math.max(1, Math.min(604, page));
 
   loading.style.display = "block";
+  loading.textContent = "Loading Tajweed Mushaf...";
   pageImage.style.opacity = "0.3";
 
   const imageUrl =
-    `https://api.islamic.app/v1/mushaf/page/${currentPage}.svg?font=uthmani&theme=light&width=1000`;
+    `https://alfurqan.online/api/v1/quran-text/v2/page/${currentPage}`;
 
-  const newImage = new Image();
+  try {
+    const response = await fetch(imageUrl);
 
-  newImage.onload = () => {
-    pageImage.src = imageUrl;
-    pageImage.style.opacity = "1";
-    loading.style.display = "none";
-  };
+    if (!response.ok) {
+      throw new Error("Page unavailable");
+    }
 
-  newImage.onerror = () => {
-    loading.textContent = "Unable to load page. Check your internet.";
+    let svgText = await response.text();
+
+    // Activate authentic Tajweed colour coding
+    svgText = svgText.replace(
+      /<svg\b/,
+      '<svg class="q-tajweed"'
+    );
+
+    const blob = new Blob(
+      [svgText],
+      { type: "image/svg+xml" }
+    );
+
+    const newUrl = URL.createObjectURL(blob);
+
+    pageImage.onload = () => {
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+      }
+
+      currentObjectUrl = newUrl;
+      pageImage.style.opacity = "1";
+      loading.style.display = "none";
+    };
+
+    pageImage.onerror = () => {
+      URL.revokeObjectURL(newUrl);
+      loading.textContent = "Unable to display Mushaf page.";
+      pageImage.style.opacity = "0";
+    };
+
+    pageImage.src = newUrl;
+
+    pageNumber.textContent = `${currentPage} / 604`;
+    previous.disabled = currentPage === 1;
+    next.disabled = currentPage === 604;
+
+    localStorage.setItem("mushaf-page", currentPage);
+
+  } catch (error) {
+    loading.textContent = "Unable to load page. Check internet.";
     pageImage.style.opacity = "0";
-  };
-
-  newImage.src = imageUrl;
-
-  pageNumber.textContent = `${currentPage} / 604`;
-
-  previous.disabled = currentPage === 1;
-  next.disabled = currentPage === 604;
-
-  localStorage.setItem("mushaf-page", currentPage);
+  }
 }
+
 
 previous.addEventListener("click", () => {
   if (currentPage > 1) loadPage(currentPage - 1);
