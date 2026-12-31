@@ -426,6 +426,8 @@ async function loadPage(page) {
     }
 
     let svgText = await response.text();
+    const svgInfo = svgText.match(/<svg\b[^>]*>/i);
+console.log("Mushaf SVG:", svgInfo ? svgInfo[0] : "Not found");
 
     // Activate authentic Tajweed colour coding
     svgText = svgText.replace(
