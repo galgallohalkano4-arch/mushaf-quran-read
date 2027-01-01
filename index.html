@@ -317,7 +317,134 @@ display: none;
   #mushafHeader,
 body > footer {
   display: none;
+} 
+  
+/* NEW MUSHAF READING DESIGN */
+
+#mushafHeader.mushaf-topbar {
+  display: none;
+  position: relative;
+  flex-shrink: 0;
+  height: 68px;
+  width: 100%;
+  background: #006747;
+  color: white;
+  border: none;
+  padding: 0 12px;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 10;
 }
+
+.mushaf-topbar h2 {
+  color: white;
+  font-size: 21px;
+  font-weight: bold;
+  letter-spacing: 0;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.topbar-back,
+.topbar-action {
+  background: transparent;
+  border: none;
+  color: white;
+  padding: 8px;
+  font-size: 30px;
+  border-radius: 0;
+  margin: 0;
+  width: 42px;
+}
+
+.topbar-action {
+  font-size: 27px;
+}
+
+#mushafInfo {
+  display: none;
+  height: 58px;
+  width: 100%;
+  flex-shrink: 0;
+  background: #fafafa;
+  color: #006747;
+  align-items: center;
+  justify-content: space-around;
+  padding: 5px 15px;
+  font-size: 21px;
+  direction: rtl;
+}
+
+#readerSurahName {
+  font-size: 23px;
+  font-weight: bold;
+}
+
+#readerArabicTitle {
+  font-size: 21px;
+}
+
+.juz-circle {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f5dfad, #bd9145);
+  color: #30291e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.reader {
+  display: none;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+  inset: auto;
+  overflow: hidden;
+  background: #fff;
+  padding: 0;
+  touch-action: pan-y;
+}
+
+#quranPage {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: #fff;
+}
+
+#loading {
+  z-index: 2;
+  color: #716347;
+}
+
+body {
+  background: #fff;
+}
+
+@media (max-width: 400px) {
+  .mushaf-topbar h2 {
+    font-size: 19px;
+  }
+
+  #readerSurahName {
+    font-size: 20px;
+  }
+
+  #readerArabicTitle {
+    font-size: 18px;
+  }
+}
+
 </style>
 </head>
 
@@ -376,24 +503,30 @@ body > footer {
   <div id="juzList"></div>
 </div>
   
-<header id="mushafHeader">
-  <h2>Mushaf Quran Read</h2>
+<header id="mushafHeader" class="mushaf-topbar">
+  <button class="topbar-back" onclick="showSurahSelection()">←</button>
+
+  <h2>Read Quran</h2>
+
+  <button class="topbar-action" onclick="bookmarkPage()" id="bookmarkButton">▮</button>
+
+  <button class="topbar-action" onclick="goToPage()">⋮</button>
 </header>
 
-<button id="readerBackButton" onclick="showSurahSelection()">
-  ← Back 
-</button>
+<div id="mushafInfo">
+  <div id="readerSurahName">الفاتحة</div>
+
+  <div class="juz-circle" id="readerJuzNumber">1</div>
+
+  <div id="readerArabicTitle">القرآن الكريم</div>
+</div>
 
 <main class="reader" id="reader">
   <div class="loading" id="loading">Loading Mushaf...</div>
   <img id="quranPage" alt="Madinah Mushaf Quran page">
 </main>
 
-<footer>
-  <button id="previous">‹</button>
-  <span id="pageNumber">1 / 604</span>
-  <button id="next">›</button>
-</footer>
+<span id="pageNumber" style="display:none;">1 / 604</span>
 
 <script>
 const pageImage = document.getElementById("quranPage");
@@ -559,7 +692,7 @@ function showSurahSelection() {
   document.getElementById("quranOptions").style.display = "none";
   document.getElementById("surahSelection").style.display = "block";
   document.getElementById("juzSelection").style.display = "none";
-  document.getElementById("readerBackButton").style.display = "none";
+  document.getElementById("mushafInfo").style.display = "none";
   hideMushafReader();
 }
 
@@ -568,7 +701,7 @@ function showJuzSelection() {
   document.getElementById("quranOptions").style.display = "none";
   document.getElementById("surahSelection").style.display = "none";
   document.getElementById("juzSelection").style.display = "block";
- document.getElementById("readerBackButton").style.display = "none";
+ document.getElementById("mushafInfo").style.display = "none";
   hideMushafReader();
 }
 
@@ -578,13 +711,32 @@ function openMushafPage(page) {
   document.getElementById("quranOptions").style.display = "none";
   document.getElementById("surahSelection").style.display = "none";
   document.getElementById("juzSelection").style.display = "none";
-
-  mushafHeader.style.display = "flex";
-  mushafReader.style.display = "flex";
-  mushafFooter.style.display = "flex";
-document.getElementById("readerBackButton").style.display = "block";
-  loadPage(page);
+mushafHeader.style.display = "flex";
+mushafReader.style.display = "flex";
+document.getElementById("mushafInfo").style.display = "flex";
+  loadPage(page); 
+} 
+  
+function bookmarkPage() {
+  localStorage.setItem("mushaf-bookmark", currentPage);
+  document.getElementById("bookmarkButton").textContent = "★";
+  alert("Page " + currentPage + " bookmarked!");
 }
+
+function goToPage() {
+  const page = prompt("Enter Mushaf page (1–604):", currentPage);
+
+  if (page === null) return;
+
+  const number = Number(page);
+
+  if (Number.isInteger(number) && number >= 1 && number <= 604) {
+    openMushafPage(number);
+  } else {
+    alert("Please enter a page between 1 and 604.");
+  }
+}
+
   // Load Surah and Juz lists
 async function loadNavigationLists() {
   const surahList = document.getElementById("surahList");
