@@ -550,32 +550,30 @@ const next = document.getElementById("next");
 const reader = document.getElementById("reader");
 
 let currentPage = Number(localStorage.getItem("mushaf-page")) || 1;
-
-
-let surahNavigationData = [];
-let juzNavigationData = [];
-
+  
 function updateReaderInfo(page) {
-  const surah = [...surahNavigationData]
-    .reverse()
-    .find(item => Number(item.first_page) <= page);
+  const surah = surahNavigationData
+    .filter(item => Number(item.first_page) <= page)
+    .sort((a, b) => Number(a.first_page) - Number(b.first_page))
+    .pop();
 
-  const juz = [...juzNavigationData]
-    .reverse()
-    .find(item => Number(item.first_page) <= page);
+  const juz = juzNavigationData
+    .filter(item => Number(item.first_page) <= page)
+    .sort((a, b) => Number(a.first_page) - Number(b.first_page))
+    .pop();
 
   document.getElementById("readerSurahName").textContent =
-    surah ? surah.name_ar : "القرآن الكريم";
+    surah?.name_ar || "القرآن الكريم";
 
   document.getElementById("juzCircle").textContent =
-    juz ? juz.juz : "1";
+    juz?.juz || "1";
 }
-  
+
 let currentObjectUrl = null;
 
 async function loadPage(page) {
   currentPage = Math.max(1, Math.min(604, page));
-
+updateReaderInfo(currentPage);
   loading.style.display = "block";
   loading.textContent = "Loading Tajweed Mushaf...";
   pageImage.style.opacity = "0.3";
@@ -797,7 +795,8 @@ async function loadNavigationLists() {
     const surahs = (await surahResponse.json()).data;
     const juzs = (await juzResponse.json()).data;
 surahNavigationData = surahs;
-juzNavigationData = juzs;
+juzNavigationData = juzs; 
+    updateReaderInfo(currentPage);
     surahList.innerHTML = "";
     juzList.innerHTML = "";
 
