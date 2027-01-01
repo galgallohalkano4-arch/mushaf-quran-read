@@ -542,31 +542,37 @@ body {
 <span id="pageNumber" style="display:none;">1 / 604</span>
 
 <script>
+
 const pageImage = document.getElementById("quranPage");
 const pageNumber = document.getElementById("pageNumber");
 const loading = document.getElementById("loading");
-const previous = document.getElementById("previous");
-const next = document.getElementById("next");
 const reader = document.getElementById("reader");
 
 let currentPage = Number(localStorage.getItem("mushaf-page")) || 1;
-  
+
+let surahNavigationData = [];
+let juzNavigationData = [];
+
 function updateReaderInfo(page) {
-  const surah = surahNavigationData
+  if (!surahNavigationData.length || !juzNavigationData.length) {
+    return;
+  }
+
+  const surah = [...surahNavigationData]
     .filter(item => Number(item.first_page) <= page)
     .sort((a, b) => Number(a.first_page) - Number(b.first_page))
     .pop();
 
-  const juz = juzNavigationData
+  const juz = [...juzNavigationData]
     .filter(item => Number(item.first_page) <= page)
     .sort((a, b) => Number(a.first_page) - Number(b.first_page))
     .pop();
 
   document.getElementById("readerSurahName").textContent =
-    surah?.name_ar || "القرآن الكريم";
+    surah ? surah.name_ar : "القرآن الكريم";
 
   document.getElementById("juzCircle").textContent =
-    juz?.juz || "1";
+    juz ? juz.juz : "1";
 }
 
 let currentObjectUrl = null;
@@ -627,9 +633,7 @@ pageImage.classList.add("page-turn");
     pageImage.src = newUrl;
 
     pageNumber.textContent = `${currentPage} / 604`;
-    previous.disabled = currentPage === 1;
-    next.disabled = currentPage === 604;
-
+    
     localStorage.setItem("mushaf-page", currentPage);
 
   } catch (error) {
@@ -638,14 +642,6 @@ pageImage.classList.add("page-turn");
   }
 }
 
-
-previous.addEventListener("click", () => {
-  if (currentPage > 1) loadPage(currentPage - 1);
-});
-
-next.addEventListener("click", () => {
-  if (currentPage < 604) loadPage(currentPage + 1);
-});
 
 // Swipe to turn pages
 let startX = 0;
@@ -695,11 +691,13 @@ const mushafHeader = document.getElementById("mushafHeader");
 const mushafReader = document.querySelector(".reader");
 const mushafFooter = document.querySelector("body > footer");
 
+
 function hideMushafReader() {
   mushafHeader.style.display = "none";
   mushafReader.style.display = "none";
-  mushafFooter.style.display = "none";
+  document.getElementById("mushafInfo").style.display = "none";
 }
+  
 
 function showDashboard() { 
   document.getElementById("todayDate").textContent =
