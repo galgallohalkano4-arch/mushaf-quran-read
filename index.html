@@ -444,6 +444,20 @@ body {
     font-size: 18px;
   }
 }
+  
+#dashboard {
+  display: block;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow-y: auto;
+  padding-bottom: 30px;
+}
+
+.date-box {
+  display: block !important;
+  visibility: visible !important;
+}
+  
 
 </style>
 </head>
@@ -516,8 +530,7 @@ body {
 <div id="mushafInfo">
   <div id="readerSurahName">الفاتحة</div>
 
-  <div class="juz-circle" id="readerJuzNumber">1</div>
-
+<div class="juz-circle" id="juzCircle">1</div>
   <div id="readerArabicTitle">القرآن الكريم</div>
 </div>
 
@@ -539,6 +552,25 @@ const reader = document.getElementById("reader");
 let currentPage = Number(localStorage.getItem("mushaf-page")) || 1;
 
 
+let surahNavigationData = [];
+let juzNavigationData = [];
+
+function updateReaderInfo(page) {
+  const surah = [...surahNavigationData]
+    .reverse()
+    .find(item => Number(item.first_page) <= page);
+
+  const juz = [...juzNavigationData]
+    .reverse()
+    .find(item => Number(item.first_page) <= page);
+
+  document.getElementById("readerSurahName").textContent =
+    surah ? surah.name_ar : "القرآن الكريم";
+
+  document.getElementById("juzCircle").textContent =
+    juz ? juz.juz : "1";
+}
+  
 let currentObjectUrl = null;
 
 async function loadPage(page) {
@@ -671,7 +703,13 @@ function hideMushafReader() {
   mushafFooter.style.display = "none";
 }
 
-function showDashboard() {
+function showDashboard() { 
+  document.getElementById("todayDate").textContent =
+  new Date().toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
   document.getElementById("dashboard").style.display = "block";
   document.getElementById("quranOptions").style.display = "none";
   document.getElementById("surahSelection").style.display = "none";
@@ -714,6 +752,7 @@ function openMushafPage(page) {
 mushafHeader.style.display = "flex";
 mushafReader.style.display = "flex";
 document.getElementById("mushafInfo").style.display = "flex";
+ updateReaderInfo(page);
   loadPage(page); 
 } 
   
@@ -757,7 +796,8 @@ async function loadNavigationLists() {
 
     const surahs = (await surahResponse.json()).data;
     const juzs = (await juzResponse.json()).data;
-
+surahNavigationData = surahs;
+juzNavigationData = juzs;
     surahList.innerHTML = "";
     juzList.innerHTML = "";
 
