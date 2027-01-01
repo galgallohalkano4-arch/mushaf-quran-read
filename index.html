@@ -793,8 +793,12 @@ async function loadNavigationLists() {
     const surahs = (await surahResponse.json()).data;
     const juzs = (await juzResponse.json()).data;
 surahNavigationData = surahs;
-juzNavigationData = juzs; 
-    updateReaderInfo(currentPage);
+juzNavigationData = juzs;
+
+console.log("Surah navigation:", surahNavigationData.length);
+console.log("Juz navigation:", juzNavigationData.length);
+
+updateReaderInfo(currentPage);
     surahList.innerHTML = "";
     juzList.innerHTML = "";
 
